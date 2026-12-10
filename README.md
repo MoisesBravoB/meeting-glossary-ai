@@ -11,14 +11,14 @@ Asistente flotante (*always-on-top*) para Windows que escucha el audio de tu PC 
 - **Transcripción en tiempo real con Groq Whisper:** usa `whisper-large-v3-turbo` con filtrado de alucinaciones comunes.
 - **Glosario técnico con memoria de reunión:** identifica términos relevantes, los agrupa por categoría y evita repetir los ya explicados.
 - **Explicación ampliada bajo demanda:** permite profundizar en cualquier término detectado con un clic.
-- **Interfaz flotante minimalista:** ventana oscura *always-on-top* con opacidad ajustable, buscador en vivo y medidor de nivel de audio.
+- **Interfaz flotante minimalista tipo iPhone:** ventana oscura *always-on-top* con fuentes Segoe UI Variable/Inter, opacidad ajustable, buscador en vivo, medidor de nivel de audio y botones estilo píldora.
 - **Instalador nativo para Windows:** disponible como `.exe` en GitHub Releases sin necesidad de instalar Python.
 
 ---
 
 ## Descarga e instalación (Windows — recomendado)
 
-1. Descarga el instalador `MeetingGlossaryAI-Setup-1.0.0.exe` desde la página de [Releases](https://github.com/MoisesBravoB/meeting-glossary-ai/releases/latest).
+1. Descarga el instalador `MeetingGlossaryAI-Setup-1.1.0.exe` desde la página de [Releases](https://github.com/MoisesBravoB/meeting-glossary-ai/releases/latest).
 2. Ejecuta el instalador y sigue el asistente (no requiere instalar Python).
 3. Abre **Meeting Glossary AI**, entra en **⚙ Ajustes** y pega tu **Groq API Key** gratuita desde [console.groq.com/keys](https://console.groq.com/keys).
 
@@ -60,6 +60,8 @@ python main.py
 ```
 
 También puedes iniciar la app directamente con `run.bat`.
+
+**Nota:** la interfaz ha sido rediseñada con un estilo minimalista tipo iPhone (fuentes Segoe UI Variable/Inter, tema oscuro, botones estilo píldora y diálogos de ajustes renovados).
 
 ### Pruebas unitarias
 
