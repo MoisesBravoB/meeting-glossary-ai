@@ -14,7 +14,7 @@ from ai.memory import MeetingMemory, TermExplanation
 from ai.transcriber import GroqTranscriber
 from audio.capture import LoopbackAudioCapture
 from audio.vad_segmenter import SpeechSegmenter
-from config import AppConfig
+from config import AppConfig, get_app_dir
 
 
 class AssistantPipeline(QObject):
@@ -41,6 +41,7 @@ class AssistantPipeline(QObject):
         self._segment_queue: "queue.Queue[Optional[bytes]]" = queue.Queue(maxsize=6)
         self._worker_thread: Optional[threading.Thread] = None
         self._running = threading.Event()
+        self._log_file = None
 
     @property
     def is_running(self) -> bool:
@@ -105,6 +106,12 @@ class AssistantPipeline(QObject):
             self.error_occurred.emit(msg)
             return
 
+        # Open transcript log file
+        try:
+            self._log_file = open(get_app_dir() / "transcript.log", "a", encoding="utf-8")
+        except Exception:
+            self._log_file = None
+
         # Drain any stale items
         while not self._segment_queue.empty():
             try:
@@ -139,6 +146,10 @@ class AssistantPipeline(QObject):
             msg = f"Error al iniciar audio del sistema: {exc}"
             self.status_changed.emit("error", msg)
             self.error_occurred.emit(msg)
+            # Close log file if opened
+            if self._log_file is not None:
+                self._log_file.close()
+                self._log_file = None
             return
 
         self._running.set()
@@ -172,6 +183,15 @@ class AssistantPipeline(QObject):
 
         self.audio_level.emit(0.0)
         self.status_changed.emit("idle", "En pausa")
+
+        # Close transcript log file
+        if self._log_file is not None:
+            try:
+                self._log_file.flush()
+                self._log_file.close()
+            except Exception:
+                pass
+            self._log_file = None
 
     def _handle_audio_chunk(self, mono_16k, rms: float) -> None:
         if not self._running.is_set() or self._segmenter is None:
@@ -218,6 +238,13 @@ class AssistantPipeline(QObject):
                 return
 
             self.transcript_received.emit(text)
+            # Escribir en el archivo de transcripción
+            if self._log_file is not None:
+                try:
+                    self._log_file.write(text + "\n")
+                    self._log_file.flush()
+                except Exception:
+                    pass
             recent_context = self.memory.get_recent_context()
             seen_terms = self.memory.get_seen_term_names()
             self.memory.add_transcript(text)
