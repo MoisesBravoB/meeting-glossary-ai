@@ -12,10 +12,36 @@ from typing import Optional
 from dotenv import load_dotenv
 
 
+def _is_dir_writable(path: Path) -> bool:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".write_test.tmp"
+        probe.write_text("", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return True
+    except OSError:
+        return False
+
+
 def get_app_dir() -> Path:
-    """Return persistent directory for config.json (next to .exe when frozen)."""
+    """Return persistent directory for config.json.
+
+    In frozen (.exe) mode:
+    - If a portable config.json exists next to the executable and the folder is
+      writable, keep using that directory.
+    - Otherwise store user config in %APPDATA%\\MeetingGlossaryAI so settings
+      persist across updates and work even when installed in Program Files.
+    """
     if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
+        exe_dir = Path(sys.executable).resolve().parent
+        if (exe_dir / "config.json").exists() and _is_dir_writable(exe_dir):
+            return exe_dir
+        appdata = os.getenv("APPDATA")
+        if appdata:
+            user_dir = Path(appdata) / "MeetingGlossaryAI"
+            user_dir.mkdir(parents=True, exist_ok=True)
+            return user_dir
+        return exe_dir
     return Path(__file__).resolve().parent
 
 
@@ -25,6 +51,10 @@ def get_resource_path(relative_path: str) -> Path:
     candidate = base / relative_path
     if candidate.exists():
         return candidate
+    if getattr(sys, "frozen", False):
+        exe_candidate = Path(sys.executable).resolve().parent / relative_path
+        if exe_candidate.exists():
+            return exe_candidate
     return get_app_dir() / relative_path
 
 
@@ -76,6 +106,7 @@ class AppConfig:
         return cfg
 
     def save(self) -> None:
+        CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
         CONFIG_FILE.write_text(
             json.dumps(asdict(self), indent=2, ensure_ascii=False),
             encoding="utf-8",

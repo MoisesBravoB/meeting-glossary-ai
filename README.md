@@ -7,7 +7,11 @@ Asistente flotante (*always-on-top*) para Windows que escucha todo el audio de t
 - **Python 3.10, 3.11 o 3.12**
 - Una API Key gratuita de Groq: [console.groq.com/keys](https://console.groq.com/keys)
 
-## Instalación rápida en Windows (PowerShell)
+## Descarga e instalación (Windows)
+
+Descarga el instalador `MeetingGlossaryAI-Setup-1.0.0.exe` desde la sección de [Releases](https://github.com/MoisesBravoB/meeting-glossary-ai/releases) y ejecútalo. No requiere instalar Python.
+
+## Instalación desde código fuente (PowerShell)
 
 ```powershell
 cd meeting-glossary-ai
